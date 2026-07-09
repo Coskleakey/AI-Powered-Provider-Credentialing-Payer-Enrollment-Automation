@@ -56,18 +56,26 @@ export async function middleware(request: NextRequest) {
 
   const { data: { session } } = await supabase.auth.getSession()
 
-  // Protect dashboard routes
-  const isDashboardRoute = request.nextUrl.pathname.startsWith('/dashboard')
-  const isProvidersRoute = request.nextUrl.pathname.startsWith('/providers')
-  const isDocumentsRoute = request.nextUrl.pathname.startsWith('/documents')
-  const isProtectedRoute = isDashboardRoute || isProvidersRoute || isDocumentsRoute
+  // List of protected routes
+  const protectedRoutes = ['/dashboard', '/providers', '/documents', '/profile', '/activity']
+  const isProtectedRoute = protectedRoutes.some(route => 
+    request.nextUrl.pathname.startsWith(route)
+  )
+  const isAuthRoute = request.nextUrl.pathname === '/'
 
+  // Redirect to login if not authenticated
   if (isProtectedRoute && !session) {
     const redirectUrl = new URL('/', request.url)
     return NextResponse.redirect(redirectUrl)
   }
 
-  // Add security headers
+  // Redirect to dashboard if already authenticated and trying to access login
+  if (isAuthRoute && session) {
+    const redirectUrl = new URL('/dashboard', request.url)
+    return NextResponse.redirect(redirectUrl)
+  }
+
+  // Security headers
   response.headers.set('X-Frame-Options', 'DENY')
   response.headers.set('X-Content-Type-Options', 'nosniff')
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -78,6 +86,11 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|api/auth).*)',
+    '/',
+    '/dashboard/:path*',
+    '/providers/:path*',
+    '/documents/:path*',
+    '/profile/:path*',
+    '/activity/:path*',
   ],
 }
