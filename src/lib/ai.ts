@@ -1,6 +1,6 @@
 // This file now re-exports Gemini functions for backwards compatibility
 export {
-  genAI,
+  ai as genAI,
   getGeminiModel,
   parseCVWithGemini,
   extractExpiryDatesWithGemini,

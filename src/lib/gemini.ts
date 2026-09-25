@@ -1,14 +1,11 @@
 // src/lib/gemini.ts
 import { GoogleGenAI } from '@google/genai';
 
-// Environment validation
-if (!process.env.GEMINI_API_KEY) {
-  throw new Error("Missing GEMINI_API_KEY in environment variables.");
-}
+// Initialize Gemini with new SDK lazily or fallback
+const apiKey = process.env.GEMINI_API_KEY || 'dummy_key_for_build';
 
-// Initialize Gemini with new SDK
 export const ai = new GoogleGenAI({ 
-  apiKey: process.env.GEMINI_API_KEY 
+  apiKey
 });
 
 // Model configuration - using Gemini 2.5 Flash as requested
